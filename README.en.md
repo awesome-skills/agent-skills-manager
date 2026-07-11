@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Pi%20%7C%20OpenCode%20%7C%20Hermes-blue" alt="agents">
-  <img src="https://img.shields.io/badge/skills-73-brightgreen" alt="skills count">
+  <img src="https://img.shields.io/badge/skills-94-brightgreen" alt="skills count">
   <img src="https://img.shields.io/badge/architecture-symlink%E2%86%92unified-purple" alt="architecture">
   <img src="https://img.shields.io/badge/hermes-rsync%20sync-orange" alt="hermes">
 </p>
@@ -39,7 +39,7 @@ This skill fixes that, once and for all:
 ```
                     ┌──────────────────────────┐
                     │   ~/.agents_skills/       │
-                    │   📁 Canonical (73 skills) │
+                    │   📁 Canonical (94 skills) │
                     └──────┬─────────┬─────────┘
                  symlink  │         │  symlink
         ┌──────────┬───────┤         ├───────┬──────────┐
@@ -125,7 +125,7 @@ Show my skill distribution
 ├── codebase-design/
 ├── tdd/
 ├── hi-calendar/
-├── ... (70+ skills)
+├── ... (90+ skills)
 └── sync-to-hermes.sh         ← Legacy wrapper → delegates to skill version
 ```
 
