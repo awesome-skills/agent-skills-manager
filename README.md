@@ -1,143 +1,27 @@
-# 🧩 Agent Skills Manager
+# Agent Skills Manager
 
-<p align="center">
-  <img src="https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Pi%20%7C%20OpenCode%20%7C%20Hermes-blue" alt="agents">
-  <img src="https://img.shields.io/badge/skills-94-brightgreen" alt="skills count">
-  <img src="https://img.shields.io/badge/architecture-symlink%E2%86%92unified-purple" alt="architecture">
-  <img src="https://img.shields.io/badge/hermes-rsync%20sync-orange" alt="hermes">
-</p>
+[English](README.en.md)
 
-<p align="center">
-  <b>一份原件，所有 AI Coding Agent 共同引用</b><br>
-  <sub>灵感来自 <a href="https://x.com/dotey/status/2069632132431929651">宝玉的软链接式 Skills 管理方案</a></sub>
-</p>
+管理 Codex、Claude Code、Pi、OpenCode 和 Hermes 的本地 Skills。共享源可以是目录或开发仓库。每个客户端可以同时使用整目录链接、单项链接和独立副本。
 
----
+## 使用
 
-## 💡 为什么需要这个？
+将本仓库放入客户端可发现的 Skills 目录，或从现有目录链接到本仓库。使用 `$agent-skills-manager` 并说明目标客户端和 Skill，例如：
 
-你同时在用多个 AI Coding Agent（Claude Code、Codex、Pi、OpenCode、Hermes），每个都有一套自己的 Skills 目录。结果就是：
+- 检查某个 Skill 在不同客户端实际指向哪里，列出版本差异。
+- 将一个 Skill 安装到指定客户端，保留其他客户端的独立配置。
+- 移除本地安装，保留源仓库，检查是否会被后续同步装回。
 
-```
-❌ 改一个 skill 要改 3 个地方
-❌ 200+ 个重复目录，不知道哪个才是"原件"
-❌ 想给开源项目提 PR，发现改的是副本不是原件
-```
+## 同步 Hermes 独立副本
 
-这个 Skill 一劳永逸地解决这个问题：
+在本仓库运行。需要 Bash 和 rsync。源为 `~/.agents_skills`，目标为 `~/.hermes/skills`。将示例名换成实际目录名。
 
-```
-✅ 一份原件，一处修改，全体生效
-✅ 软链接天生同步，零维护成本
-✅ 改了就是原件，直接 PR 回馈社区
-```
+    bash scripts/sync-hermes.sh my-skill group/another
+    bash scripts/sync-hermes.sh --apply my-skill group/another
 
----
+第一条仅预览，第二条才写入。旧版无参数全量镜像已取消，自动化调用需指定名称和 --apply。目标根或所选目录是链接时会停止。同步忽略隐藏文件，保留目标独有文件，覆盖的文件备份到 `~/.local/share/skill-backups/`。独立副本有本地修改时先比对。新目录预览只显示复制范围。
 
-## 🏗️ 架构
-
-```
-                    ┌──────────────────────────┐
-                    │   ~/.agents_skills/       │
-                    │   📁 唯一原件 (94 skills)  │
-                    └──────┬─────────┬─────────┘
-               🔗 软链接    │         │    软链接 🔗
-        ┌──────────┬───────┤         ├───────┬──────────┐
-        ▼          ▼       ▼         ▼       ▼          ▼
-   ┌─────────┐┌────────┐┌──────┐┌────────┐┌──────────┐
-   │ .agents ││.claude ││.codex││.opencode││.pi/agent │
-   │ (Pi)    ││  Code  ││      ││        ││          │
-   └─────────┘└────────┘└──────┘└────────┘└──────────┘
-                                          
-        ┌──────────────────────────┐
-        │   ~/.hermes/skills/      │
-        │   📋 实体副本 (rsync)    │
-        └──────────────────────────┘
-           ↑ Hermes 有 rglob bug
-             不支持软链接，需手动同步
-```
-
-| Agent | Skills 路径 | 方式 |
-|-------|-----------|------|
-| 🔵 Pi / `.agents` | `~/.agents/skills/` | 软链接 → `~/.agents_skills/` |
-| 🟣 Claude Code | `~/.claude/skills/` | 软链接 → `~/.agents_skills/` |
-| 🟢 Codex (OpenAI) | `~/.codex/skills/` | 软链接 → `~/.agents_skills/` |
-| 🟠 OpenCode | `~/.opencode/skills/` | 软链接 → `~/.agents_skills/` |
-| 🔵 Pi (direct) | `~/.pi/agent/skills/` | 软链接 → `~/.agents_skills/` |
-| 🔴 Hermes | `~/.hermes/skills/` | 实体副本（rsync 同步） |
-
----
-
-## 🚀 快速开始
-
-### 首次迁移
-
-对你现有的 AI Agent 说：
-
-```
-帮我把所有 agent 的 skills 迁移到统一的 ~/.agents_skills/ 目录
-```
-
-Agent 会自动加载本 Skill，执行：
-1. 📊 扫描各 Agent 的 Skills 目录
-2. 🔍 检测同名冲突
-3. 💾 备份原目录
-4. 🔗 创建软链接
-5. 🔄 同步 Hermes
-
-### 安装新 Skill
-
-```
-帮我安装这个 skill：https://github.com/xxx/awesome-skill
-```
-
-Agent 会：
-1. 📥 克隆/下载 Skill
-2. ✅ 校验 SKILL.md 合法性
-3. 📋 复制到 `~/.agents_skills/`
-4. ⚡ 所有软链接 Agent 自动生效
-5. 🔄 同步 Hermes（如需要）
-
-### 同步 Hermes
-
-```
-帮我同步 Hermes 的 skills
-```
-
-### 检查状态
-
-```
-看看我的 skills 分布情况
-```
-
----
-
-## 📂 目录结构
-
-```
-~/.agents_skills/
-├── agent-skills-manager/     ← 本 Skill（自管理）
-│   ├── SKILL.md
-│   ├── README.md
-│   ├── README.en.md
-│   └── scripts/
-│       └── sync-hermes.sh
-├── codebase-design/
-├── tdd/
-├── hi-calendar/
-├── ... (90+ skills)
-└── sync-to-hermes.sh         ← 旧版兼容脚本（代理到 skill 内版本）
-```
-
----
-
-## ⚠️ 注意事项
-
-- **Hermes 不支持软链接**：经查证，Hermes 的 `Path.rglob("SKILL.md")` 和 `os.walk` 在部分路径中不跟随目录软链接，导致 Skills 可能被跳过。解决方案：使用 rsync 保持实体副本同步。
-- **Codex `.system/`**：Codex 内置系统 Skills 也会纳入 `~/.agents_skills/`，对其他 Agent 无害（隐藏目录不会被简单扫描触及）。
-- **备份安全**：迁移前会备份所有原目录到 `.bak`。
-
----
+用 `bash tests/sync-hermes.sh` 在临时目录运行测试。
 
 ## 🙏 致谢
 
